@@ -1,0 +1,10 @@
+{
+  "name": "printpilot",
+  "version": "0.1.0",
+  "description": "Let Claude send sliced prints straight to your 3D printer: Bambu Lab, Creality (K1/K2/CFS), Klipper/Moonraker, OctoPrint, PrusaLink, Duet and Marlin USB. Checks files first and never starts without a clear bed.",
+  "author": { "name": "nickthelegend" },
+  "homepage": "https://github.com/nickthelegend/printpilot",
+  "repository": "https://github.com/nickthelegend/printpilot",
+  "license": "MIT",
+  "keywords": ["3d-printing", "bambu-lab", "creality", "klipper", "octoprint", "prusa", "gcode"]
+}

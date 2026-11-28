@@ -1,0 +1,42 @@
+# ~/.config/printpilot/printers.toml  (or set PRINTPILOT_CONFIG)
+# Secrets can be "env:VARIABLE" so they stay out of this file.
+
+[printers.k1]
+type = "creality"
+host = "192.168.1.51"
+model = "creality-k1c"
+
+[printers.voron]
+type = "moonraker"
+host = "192.168.1.50"
+model = "voron-2.4-350"
+
+[printers.p1s]
+type = "bambu"
+host = "192.168.1.60"
+serial = "01P00A123456789"
+access_code = "env:P1S_CODE"
+model = "bambu-p1s"
+
+[printers.ender]
+type = "octoprint"
+host = "octopi.local"
+api_key = "env:OCTO_KEY"
+model = "creality-ender-3"
+
+[printers.mk4]
+type = "prusalink"
+host = "192.168.1.80"
+api_key = "env:PRUSA_KEY"
+model = "prusa-mk4"
+
+[printers.duet]
+type = "duet"
+host = "192.168.1.90"
+bed = [300, 300, 300]
+
+[printers.usb]
+type = "marlin-serial"
+port = "COM3"
+baud = 115200
+model = "creality-ender-3"

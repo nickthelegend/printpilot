@@ -1,0 +1,12 @@
+{
+  "name": "printpilot",
+  "owner": { "name": "nickthelegend" },
+  "plugins": [
+    {
+      "name": "printpilot",
+      "source": "./",
+      "description": "Send sliced prints straight to Bambu Lab, Creality, Klipper, OctoPrint, Prusa, Duet and Marlin printers from Claude.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "printpilot"
+version = "0.1.0"
+description = "Send G-code straight to your 3D printer from the command line or from Claude: Bambu Lab, Creality (K1/K2/CFS), Klipper/Moonraker, OctoPrint, PrusaLink, Duet and Marlin USB."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["3d-printing", "claude", "claude-code", "agent-skill", "bambu-lab", "creality", "klipper", "moonraker", "octoprint", "prusalink", "duet", "marlin", "gcode"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Printing",
+    "Environment :: Console",
+]
+dependencies = []
+
+[project.optional-dependencies]
+bambu = ["paho-mqtt>=1.6"]
+creality = ["websocket-client>=1.6"]
+serial = ["pyserial>=3.5"]
+all = ["paho-mqtt>=1.6", "websocket-client>=1.6", "pyserial>=3.5"]
+
+[project.scripts]
+printpilot = "printpilot.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/nickthelegend/printpilot"
+Issues = "https://github.com/nickthelegend/printpilot/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

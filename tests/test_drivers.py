@@ -197,6 +197,20 @@ class TestBambu(unittest.TestCase):
         b.start("x.gcode.3mf", Slot.parse("2:C"))
         self.assertEqual(sent[0]["print"]["ams_mapping"], [6])                # unit 2, slot C -> tray 6
 
+    def test_refused_start(self):
+        b = bambu_mod.Bambu("p1s", "127.0.0.1", serial="S", access_code="C")
+        b._mqtt = lambda send=None, **kw: {"gcode_state": "IDLE", "_replies": [
+            {"command": "project_file", "sequence_id": "0", "err_code": 84033543}]}
+        with self.assertRaises(PrinterError) as e:
+            b.start("x.gcode.3mf", Slot.parse("2"))
+        self.assertIn("Developer Mode", str(e.exception))
+
+    def test_accepted_start(self):
+        b = bambu_mod.Bambu("p1s", "127.0.0.1", serial="S", access_code="C")
+        b._mqtt = lambda send=None, **kw: {"gcode_state": "PREPARE", "_replies": [
+            {"command": "project_file", "result": "success", "err_code": 0}]}
+        b.start("x.gcode.3mf", Slot.parse("2"))
+
     def test_needs_credentials(self):
         with self.assertRaises(PrinterError):
             make("p1s", {"type": "bambu", "host": "x"})

@@ -75,6 +75,7 @@ Add `--json` to any command for machine-readable output.
 | "extrusion leaves the bed" | sliced for another printer / bed | re-slice with the right profile |
 | "objects ... come 0.2 mm apart" | supports or brims of two parts touch | re-arrange with more space, re-slice |
 | Bambu "no report from the printer" | wrong serial / access code, LAN mode off | check on the printer screen |
+| Bambu "refused ... 84033543" | firmware blocks third-party commands (cloud mode) | file is uploaded: person starts it on the printer screen / Bambu Handy, or turns on LAN Only + Developer Mode |
 | Printer busy | a print is running | wait, or ask before `cancel` |
 
 `cancel` ends a print for good: confirm with the person first, naming the printer and the file.

@@ -169,7 +169,7 @@ def _start(args, pr, remote):
 def watch(pr, name, seconds) -> int:
     """After a start: follow the printer for a while and report trouble (paused at once, error, nothing happening)."""
     end = time.time() + seconds
-    last = None
+    last, s = None, None
     while time.time() < end:
         time.sleep(min(15, max(1, end - time.time())))
         s = pr.status()
@@ -180,6 +180,9 @@ def watch(pr, name, seconds) -> int:
         if s.state in ("paused", "error", "cancelled"):
             print(f"  ! {name} is {s.state} right after starting: check the printer screen" + (f" ({s.message})" if s.message else ""))
             return BAD
+    if s is not None and s.idle:
+        print(f"  ! {name} is still {s.state} {seconds} s after the start command: the job did not start; check the printer")
+        return BAD
     return OK
 
 
@@ -195,7 +198,7 @@ def cmd_send(args):
         print("dry run: nothing sent")
         return OK
     remote = pr.upload(args.file, args.name)
-    print(f"uploaded to {args.printer} as {remote} (not started)")
+    print(f"uploaded to {args.printer} as {remote}" + ("" if args.start else " (not started)"))
     if args.start:
         return _start(args, pr, remote)
     return OK

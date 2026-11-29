@@ -32,7 +32,11 @@ export P1S_CODE=12345678
 
 - **IP and access code**: printer screen > Settings > WLAN / Network.
 - **Serial**: printer screen > Settings > Device, or Bambu Handy > printer > settings.
-- Newer firmware: turn on **LAN Only Mode** and, if third-party control is refused, **Developer Mode** (same menu).
+- **Firmware from 2025 on** (P1/X1/A1 with Bambu's "authorization" update): upload, status and AMS work with the access
+  code, but the printer refuses third-party *commands* (start, pause, stop) with `err_code 84033543` ("MQTT verification
+  failed"). Either turn on **LAN Only Mode** and **Developer Mode** (Settings > Network; this disconnects Bambu Handy and
+  cloud printing), or `send` without `--start` and start the uploaded file from the printer screen (Files / SD card) or
+  Bambu Handy. Checked on a P1S.
 - Send the sliced **`.gcode.3mf`** ("Export plate sliced file" in Bambu Studio / OrcaSlicer).
 - AMS: `--slot A..D` for the first AMS, `2:B` for the second, `ext` for the external spool.
 

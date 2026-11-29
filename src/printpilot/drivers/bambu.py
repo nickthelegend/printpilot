@@ -71,6 +71,19 @@ def plate_of(path: str) -> str:
     return plates[0]
 
 
+# err_code values the printer sends back for a refused command
+ERR_CODES = {
+    84033543: ("the printer's firmware refused a command from a third-party app (MQTT verification failed). "
+               "Bambu firmware from 2025 on only takes print commands from Bambu Studio / Handy, unless the printer is "
+               "in LAN-only mode with Developer Mode on (Settings > Network on the printer). The file is on the printer's "
+               "storage: start it from the printer screen (Files) or Bambu Handy, or turn on Developer Mode and retry"),
+}
+
+
+def explain(err_code) -> str:
+    return ERR_CODES.get(err_code, f"err_code {err_code}")
+
+
 def print_command(remote_name: str, md5: str, plate: str, tray: int | None, bed_levelling=True, timelapse=False) -> dict:
     """The MQTT message Bambu Studio sends to start a sliced project from the printer's storage."""
     return {"print": {
@@ -81,6 +94,15 @@ def print_command(remote_name: str, md5: str, plate: str, tray: int | None, bed_
         "timelapse": timelapse, "bed_type": "auto", "bed_levelling": bed_levelling,
         "flow_cali": False, "vibration_cali": False, "layer_inspect": False,
         "use_ams": tray is not None and tray != 254, "ams_mapping": [tray if tray is not None else -1]}}
+
+
+def check_replies(name: str, report: dict) -> None:
+    """Raise if the printer answered one of our commands with an error."""
+    for r in report.get("_replies", []):
+        if r.get("err_code"):
+            raise PrinterError(f"{name}: printer refused '{r.get('command')}': {explain(r['err_code'])}")
+        if str(r.get("result", "")).lower() == "fail":
+            raise PrinterError(f"{name}: printer refused '{r.get('command')}': {r.get('reason') or 'no reason given'}")
 
 
 class Bambu(Printer):
@@ -102,6 +124,8 @@ class Bambu(Printer):
         except ImportError as e:
             raise PrinterError("the bambu driver needs paho-mqtt: pip install 'printpilot[bambu]'") from e
         report: dict = {}
+        replies: list[dict] = []                                 # the printer's answers to our own commands
+        sent = {m.get("print", {}).get("command") for m in send or []} - {None}
         got = threading.Event()
         try:
             c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
@@ -118,6 +142,9 @@ class Bambu(Printer):
                 return
             p = d.get("print")
             if isinstance(p, dict):
+                if p.get("command") in sent:
+                    replies.append(dict(p))
+                    return
                 report.update(p)
                 if "gcode_state" in p:
                     got.set()
@@ -142,6 +169,7 @@ class Bambu(Printer):
             c.disconnect()
         if wait_for_report and not report:
             raise PrinterError(f"{self.name}: no report from the printer (wrong serial or access code? LAN mode on?)")
+        report["_replies"] = replies
         return report
 
     # --- interface -----------------------------------------------------------------------------
@@ -213,11 +241,12 @@ class Bambu(Printer):
         else:
             msg = {"print": {"sequence_id": "0", "command": "gcode_file", "param": remote_name}}
         rep = self._mqtt([msg], listen=6.0)
-        if rep.get("gcode_state") in ("FAILED",) or rep.get("result") == "fail":
+        check_replies(self.name, rep)
+        if rep.get("gcode_state") in ("FAILED",):
             raise PrinterError(f"{self.name}: printer refused the job: {rep.get('reason') or rep.get('print_error')}")
 
     def _cmd(self, command):
-        self._mqtt([{"print": {"sequence_id": "0", "command": command, "param": ""}}], listen=3.0)
+        check_replies(self.name, self._mqtt([{"print": {"sequence_id": "0", "command": command, "param": ""}}], listen=3.0))
 
     def pause(self):
         self._cmd("pause")

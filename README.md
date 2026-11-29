@@ -21,7 +21,7 @@ claude > printpilot send i7 plate3.gcode --start --bed-clear --slot B
 |---|---|---|---|---|---|---|
 | **Creality K1 / K1C / K1 Max, K2 / K2 Plus / Pro, Hi, SPARKX i7, Ender-3 V3 (Creality OS)** | `creality` | ✅ | ✅ | ✅ CFS box + slot | ✅ | ✅ SPARKX i7 + CFS |
 | **Any Klipper printer** with Moonraker: Voron, RatRig, Sovol SV06/07/08, Elegoo Neptune 4, Ender with Klipper, Kobra with Kobra-Klipper | `moonraker` | ✅ | ✅ | slice for the tool | ✅ | ✅ upload, status, files, cancel (Creality's Moonraker) |
-| **Bambu Lab** X1 / X1C, P1P / P1S, P2S, A1 / A1 mini, H2D | `bambu` | ✅ FTPS | ✅ MQTT | ✅ AMS tray or external | ✅ | 🟡 discovery only so far; print path follows the community protocol docs |
+| **Bambu Lab** X1 / X1C, P1P / P1S, P2S, A1 / A1 mini, H2D | `bambu` | ✅ FTPS | ✅ MQTT | ✅ AMS tray or external | ✅ | 🟡 P1S: discovery, status, AMS slots and upload ✅; start needs LAN Only + Developer Mode on 2025+ firmware ([why](docs/printers.md#bambu-lab-x1-p1-a1-h2d)) |
 | **OctoPrint**: stock Ender 3 / 5, CR-10, Anycubic i3, Artillery, Prusa MK3 with a Pi | `octoprint` | ✅ | ✅ | slice for the tool | ✅ | 🟡 tested against a fake OctoPrint |
 | **Prusa** MK4 / MK4S / MK3.9 / MK3.5, MINI, XL, CORE One (PrusaLink) | `prusalink` | ✅ | ✅ | slice for the tool | ✅ | 🟡 tested against a fake PrusaLink |
 | **Duet** / RepRapFirmware 3 | `duet` | ✅ | ✅ | slice for the tool | ✅ | 🟡 tested against a fake Duet |
